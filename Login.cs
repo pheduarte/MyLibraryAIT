@@ -50,68 +50,110 @@ namespace MyView
         {
             Cursor.Current = Cursors.WaitCursor;
 
-            String username = textBox_username.Text;
-            String password = textBox_password.Text;
+            string username = textBox_username.Text;
+            string password = textBox_password.Text;
 
-            int? userIdNullable = loginController.GetUserIdByCredentials(username, password);
+            int? userId = loginController.GetUserIdByCredentials(username, password);
 
-            if (!userIdNullable.HasValue)
+            if (!userId.HasValue)
             {
                 MessageBox.Show("Invalid username or password");
                 return;
             }
 
-            int userId = userIdNullable.Value;
-
-            // Store for later use
-            loginController.UserName = username;
-            loginController.Password = password;
-
             var userLevel = loginController.GetUserLevel(username, password);
 
-            Session.CurrentUserID = userId;
+            Session.CurrentUserID = userId.Value;
             Session.CurrentUserName = username;
             Session.CurrentUserPassword = password;
             Session.CurrentUserLevel = userLevel;
 
-            //int userId = loginController.GetUserIdByCredentials(textBox_username.Text, textBox_password.Text).GetValueOrDefault();
-            //var userLevel = loginController.GetUserLevel(loginController.UserName, loginController.Password);
+            this.Hide();
 
-            //Session.CurrentUserID = userId;
-            //Session.CurrentUserName = textBox_username.Text;
-            //Session.CurrentUserPassword = textBox_password.Text;
-            //Session.CurrentUserLevel = userLevel;
-
-
-            // Check if the user credentials are valid and open the appropriate dashboard according to user level
-            if (loginController.IsValid(Session.CurrentUserName, Session.CurrentUserPassword))
+            if (userLevel == 1)
             {
-                this.Hide();
-
-                if (userLevel == 1)
-                {
-                    StudentDashboard studentDashBoard = new StudentDashboard();
-                    studentDashBoard.ShowDialog();
-                    this.Hide();
-                    return;
-
-                }
-                else
-                {
-
-                    StaffDashboard adminDashboard = new StaffDashboard();
-                    adminDashboard.ShowDialog();
-                    this.Hide();
-                    return;
-                }
+                var studentForm = new StudentDashboard();
+                studentForm.FormClosed += (s, args) => this.Close();
+                studentForm.Show();
             }
             else
             {
-                MessageBox.Show("Invalid username or password");
+                var staffForm = new StaffDashboard();
+                staffForm.FormClosed += (s, args) => this.Close();
+                staffForm.Show();
             }
 
             Cursor.Current = Cursors.Default;
         }
+
+
+        //private void button_login_Click(object sender, EventArgs e)
+        //{
+        //    Cursor.Current = Cursors.WaitCursor;
+
+        //    String username = textBox_username.Text;
+        //    String password = textBox_password.Text;
+
+        //    int? userIdNullable = loginController.GetUserIdByCredentials(username, password);
+
+        //    if (!userIdNullable.HasValue)
+        //    {
+        //        MessageBox.Show("Invalid username or password");
+        //        return;
+        //    }
+
+        //    int userId = userIdNullable.Value;
+
+        //    // Store for later use
+        //    loginController.UserName = username;
+        //    loginController.Password = password;
+
+        //    var userLevel = loginController.GetUserLevel(username, password);
+
+        //    Session.CurrentUserID = userId;
+        //    Session.CurrentUserName = username;
+        //    Session.CurrentUserPassword = password;
+        //    Session.CurrentUserLevel = userLevel;
+
+        //    //int userId = loginController.GetUserIdByCredentials(textBox_username.Text, textBox_password.Text).GetValueOrDefault();
+        //    //var userLevel = loginController.GetUserLevel(loginController.UserName, loginController.Password);
+
+        //    //Session.CurrentUserID = userId;
+        //    //Session.CurrentUserName = textBox_username.Text;
+        //    //Session.CurrentUserPassword = textBox_password.Text;
+        //    //Session.CurrentUserLevel = userLevel;
+
+
+        //    // Check if the user credentials are valid and open the appropriate dashboard according to user level
+        //    if (loginController.IsValid(Session.CurrentUserName, Session.CurrentUserPassword))
+        //    {
+        //        this.Hide();
+
+        //        if (userLevel == 1)
+        //        {
+        //            StudentDashboard studentDashBoard = new StudentDashboard();
+        //            studentDashBoard.ShowDialog();
+        //            this.Hide();
+        //            return;
+
+        //        }
+        //        else
+        //        {
+
+        //            StaffDashboard adminDashboard = new StaffDashboard();
+        //            adminDashboard.ShowDialog();
+        //            this.Hide();
+        //            return;
+        //        }
+        //    }
+        //    else
+        //    {
+        //        MessageBox.Show("Invalid username or password");
+        //    }
+
+        //    Cursor.Current = Cursors.Default;
+        //}
+
 
         //private async void button_login_Click(object sender, EventArgs e)
         //{
@@ -127,6 +169,7 @@ namespace MyView
         //        var userIdNullable = await Task.Run(() =>
         //            loginController.GetUserIdByCredentials(username, password)
         //        );
+        //        MessageBox.Show("UserID Returned: " + userIdNullable?.ToString());
 
         //        if (!userIdNullable.HasValue)
         //        {
@@ -162,17 +205,17 @@ namespace MyView
         //        if (userLevel == 1)
         //        {
         //            var studentDashboard = new StudentDashboard();
-        //                studentDashboard.Show();
+        //            studentDashboard.Show();
         //            this.Close();
         //        }
         //        else
         //        {
         //            var staffDashboard = new StaffDashboard();
-        //                staffDashboard.Show();
+        //            staffDashboard.Show();
         //            this.Close();
         //        }
 
-        //         // Clean exit after dashboards close
+        //        // Clean exit after dashboards close
         //    }
         //    catch (Exception ex)
         //    {
