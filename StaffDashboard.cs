@@ -21,18 +21,25 @@ namespace MyView
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            
+
+            //Session.Clear();
+            //Login loginForm = new Login();
+            //loginForm.Show();
+            //this.Close();
+
             Session.Clear();
+            this.Hide();
+
             Login loginForm = new Login();
+            loginForm.FormClosed += (s, args) => this.Close(); // exit cleanly
             loginForm.Show();
-            this.Close();
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
             ManageAuthors manageAuthors = new ManageAuthors(this);
             manageAuthors.Show();
-            this.Close();
+            this.Hide();
 
         }
 
@@ -45,14 +52,14 @@ namespace MyView
         {
             UserManagement userManagement = new UserManagement(this);
             userManagement.Show();
-            this.Close();
+            this.Hide();
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
             BookManagement bookManagement = new BookManagement(this);
             bookManagement.Show();
-            this.Close();
+            this.Hide();
         }
 
         private void StaffDashboard_Load(object sender, EventArgs e)
@@ -64,7 +71,7 @@ namespace MyView
         {
             Reports reports = new Reports(this);
             reports.Show();
-            this.Close();  // instead of Hide()
+            this.Hide();  // instead of Hide()
         }
     }
 }
