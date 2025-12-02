@@ -1,4 +1,4 @@
-﻿using Model.Author;
+﻿using Controller;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -14,7 +14,7 @@ namespace MyView
     public partial class ManageAuthors : Form
     {
         private StaffDashboard dashboard;
-        private AuthorController authorController = new AuthorController();
+        AuthorController authorController = new AuthorController();
 
         public ManageAuthors(StaffDashboard dashboardForm)
         {
@@ -99,6 +99,7 @@ namespace MyView
                 int authorID = Convert.ToInt32(dataGridViewAuthors.SelectedRows[0].Cells["AID"].Value);
                 authorController.UpdateAuthor(authorID, author);
                 MessageBox.Show("Author edited successfully.");
+                textBox1.Text = "";
                 RefreshAuthors();
             }
             else

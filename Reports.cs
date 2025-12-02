@@ -1,4 +1,4 @@
-﻿using Model;
+﻿using Controller;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -8,8 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Model.DataSetBookTableAdapters;
-using static Model.DataSetBook;
 
 namespace MyView
 {
@@ -42,6 +40,7 @@ namespace MyView
         private void Reports_Load(object sender, EventArgs e)
         {
             comboBoxReport.Items.Add("All books");
+            comboBoxReport.Items.Add("All reserved books");
             comboBoxReport.Items.Add("Books available");
             comboBoxReport.Items.Add("Books borrowed");
             comboBoxReport.SelectedIndex = 0;
@@ -61,14 +60,12 @@ namespace MyView
         }
         private void GenerateReport (int reportType)
         {
-
             if (reportType == 0)
             {
                 try
                 {
-                    var adapter = new ViewBookTableAdapter();
-                    var table = adapter.ViewAllBooks();
-                    dataGridView1.DataSource = table;
+                    ReservationController reservationController = new ReservationController();
+                    dataGridView1.DataSource = reservationController.GetAllReserved();
                 }
                 catch (Exception ex)
                 {
@@ -80,10 +77,21 @@ namespace MyView
             {
                 try
                 {
-                    var adapter = new ViewBookAvailableTableAdapter();
-                    var table = adapter.GetData();
+                    BookController bookController = new BookController();
+                    dataGridView1.DataSource = bookController.GetAllBooks();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("SQL Error: " + ex.Message + "\n\n" + ex.StackTrace);
+                }
+            }
 
-                    dataGridView1.DataSource = table;
+            else if (reportType == 1)
+            {
+                try
+                {
+                   BookController bookController = new BookController();
+                    dataGridView1.DataSource = bookController.GetAllBooks();
                 }
                 catch (Exception ex)
                 {
@@ -94,8 +102,8 @@ namespace MyView
             {
                 try
                 {
-                    var adapter = new ViewBookBorrowedTableAdapter();
-                    var table = adapter.GetBorrowed();
+                    BookController bookController = new BookController();
+                    var table = bookController.AllBorrowed();
                     dataGridView1.DataSource = table;
                 }
                 catch (Exception ex)

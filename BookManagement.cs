@@ -1,5 +1,4 @@
 ﻿using Controller;
-using Model.Author;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -54,17 +53,122 @@ namespace MyView
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            String bookName = textBookName.Text.Trim();
-  
+            // Trim inputs
+            string isbn = textBox1.Text.Trim();
+            string bookName = textBookName.Text.Trim();
+            string publisher = textBox4.Text.Trim();
+            bool isYearValid = int.TryParse(textBox3.Text.Trim(), out int publishYear);
+            bool isPagesValid = int.TryParse(textBox2.Text.Trim(), out int pages);
+
+            // Validation checklist
+            if (string.IsNullOrEmpty(isbn))
+            {
+                MessageBox.Show("ISBN cannot be blank.");
+                textBox1.Focus();
+                return;
+            }
+
+            if (isbn.Length != 13)
+            {
+                MessageBox.Show("ISBN must be 13 digits.");
+                textBox1.Focus();
+                return;
+            }
+
+            if (string.IsNullOrEmpty(bookName))
+            {
+                MessageBox.Show("Book name is required.");
+                textBookName.Focus();
+                return;
+            }
+
+            if (comboBoxAuthors.SelectedValue == null)
+            {
+                MessageBox.Show("Please select an author.");
+                comboBoxAuthors.Focus();
+                return;
+            }
+
+            if (comboBoxCategory.SelectedValue == null)
+            {
+                MessageBox.Show("Please select a category.");
+                comboBoxCategory.Focus();
+                return;
+            }
+
+            if (comboBoxLanguage.SelectedValue == null)
+            {
+                MessageBox.Show("Please select a language.");
+                comboBoxLanguage.Focus();
+                return;
+            }
+
+            if (!isYearValid || publishYear < 1000 || publishYear > DateTime.Now.Year)
+            {
+                MessageBox.Show("Enter a valid publish year.");
+                textBox3.Focus();
+                return;
+            }
+
+            if (!isPagesValid || pages <= 0)
+            {
+                MessageBox.Show("Pages must be a positive number.");
+                textBox2.Focus();
+                return;
+            }
+
+            if (string.IsNullOrEmpty(publisher))
+            {
+                MessageBox.Show("Publisher cannot be blank.");
+                textBox4.Focus();
+                return;
+            }
+
+            // Gather IDs
+            int author = (int)comboBoxAuthors.SelectedValue;
+            int category = (int)comboBoxCategory.SelectedValue;
+            int language = (int)comboBoxLanguage.SelectedValue;
+
+            // Call Controller
+            try
+            {
+                bookController.AddNewBook(isbn, bookName, author, category, language, publishYear, pages, publisher);
+
+                MessageBox.Show("New book added: " + bookName);
+
+                // Clear fields only after success
+                textBox1.Clear();
+                textBookName.Clear();
+                textBox2.Clear();
+                textBox3.Clear();
+                textBox4.Clear();
+                comboBoxAuthors.SelectedIndex = -1;
+                comboBoxCategory.SelectedIndex = -1;
+                comboBoxLanguage.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error adding book: " + ex.Message);
+            }
         }
+
 
         private void LoadAuthorsCombo()
         {
             var authors = authorController.GetAuthor();
-
             comboBoxAuthors.DataSource = authors;
             comboBoxAuthors.DisplayMember = "AuthorName"; // what user sees
             comboBoxAuthors.ValueMember = "AID";          // the author id
+
+            var categories = bookController.GetCategory();
+            comboBoxCategory.DataSource = categories;
+            comboBoxCategory.DisplayMember = "CategoryName";
+            comboBoxCategory.ValueMember = "CID";
+
+            var languages = bookController.GetLanguage();
+            comboBoxLanguage.DataSource = languages;
+            comboBoxLanguage.DisplayMember = "LanguageName";
+            comboBoxLanguage.ValueMember = "LID";
         }
 
         private void textBox5_TextChanged(object sender, EventArgs e)
@@ -91,7 +195,7 @@ namespace MyView
             if (!string.IsNullOrWhiteSpace(textBox5.Text))
             {
                 value = textBox5.Text.Trim();
-                //bookController.NewLanguage(value);
+                bookController.NewLanguage(value);
 
                 MessageBox.Show("New language added: " + value);
                 textBox5.Text = "";
@@ -99,7 +203,7 @@ namespace MyView
             else if (!string.IsNullOrWhiteSpace(textBox6.Text))
             {
                 value = textBox6.Text.Trim();
-                //bookController.NewCategory(value);
+                bookController.NewCategory(value);
 
                 MessageBox.Show("New category added: " + value);
                 textBox6.Text = "";

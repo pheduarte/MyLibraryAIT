@@ -1,10 +1,7 @@
 ﻿using Controller;
-using Model;
-using Model.DataSetBookTableAdapters;
 using System;
 using System.Data;
 using System.Windows.Forms;
-using static Model.DataSetBook;
 
 namespace MyView
 {
@@ -45,43 +42,71 @@ namespace MyView
         private void BorrowScreen_Load(object sender, EventArgs e)
         {
             LoadBooks();
-            LoadBorrowed();
+            
 
-            label3.Text = "Logged user: " + Session.CurrentUserName + " - " + Session.CurrentUserID;
+            label3.Text = "Logged user: " + UserSession.CurrentUserName + " - " + UserSession.CurrentUserID;
         }
 
         public void LoadBorrowed()
         {
             BorrowController borrowController = new BorrowController();
-            var table = borrowController.BoooksToReturn(Session.CurrentUserID);
+            var borrowedBooks = borrowController.BoooksToReturn(UserSession.CurrentUserID);
 
-            if (table == null || table.Rows.Count == 0)
+            if (borrowedBooks == null || borrowedBooks.Count == 0)
             {
                 dataGridView1.DataSource = null;
                 dataGridView1.Rows.Clear();
-                //labelInfo.Text = "You currently have no borrowed books."; // optional
                 return;
             }
 
-            DataView view = new DataView(table);
-            dataGridView1.DataSource = view;
+            // Bind directly to List<BookDTO>
+            dataGridView1.DataSource = borrowedBooks;
 
-            // Hide extra columns if needed
-            dataGridView1.Columns["UID"].Visible = false;
-            dataGridView1.Columns["ISBN"].Visible = false;
-            dataGridView1.Columns["ActualReturnDate"].Visible = false;
-            dataGridView1.Columns["LateFee"].Visible = false;
+            // Hide columns not useful for display
+            if (dataGridView1.Columns.Contains("ISBN"))
+                dataGridView1.Columns["ISBN"].Visible = false;
 
+            if (dataGridView1.Columns.Contains("AuthorName"))
+                dataGridView1.Columns["AuthorName"].HeaderText = "Author";
+
+            if (dataGridView1.Columns.Contains("CategoryName"))
+                dataGridView1.Columns["CategoryName"].HeaderText = "Category";
+
+            if (dataGridView1.Columns.Contains("LanguageName"))
+                dataGridView1.Columns["LanguageName"].HeaderText = "Language";
         }
+
 
 
         public void LoadBooks()
         {
-            var adapter = new ViewBookAvailableTableAdapter();
-            var table = adapter.GetData();
-            dataGridView1.DataSource = table;
+            var availableBooks = bookController.AvailableForReservation();
 
+            if (availableBooks == null || availableBooks.Count == 0)
+            {
+                dataGridViewBooks.DataSource = null;
+                dataGridViewBooks.Rows.Clear();
+                return;
+            }
+
+            dataGridViewBooks.DataSource = availableBooks;
+
+            // Optional: clean up columns for UI
+            if (dataGridViewBooks.Columns.Contains("ISBN"))
+                dataGridViewBooks.Columns["ISBN"].Visible = false;
+
+            if (dataGridViewBooks.Columns.Contains("AuthorName"))
+                dataGridViewBooks.Columns["AuthorName"].HeaderText = "Author";
+
+            if (dataGridViewBooks.Columns.Contains("CategoryName"))
+                dataGridViewBooks.Columns["CategoryName"].HeaderText = "Category";
+
+            if (dataGridViewBooks.Columns.Contains("LanguageName"))
+                dataGridViewBooks.Columns["LanguageName"].HeaderText = "Language";
+
+            dataGridViewBooks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
+
 
         private void dataGridViewBooks_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -92,14 +117,14 @@ namespace MyView
         {
             Cursor.Current = Cursors.WaitCursor;
 
-            if (Session.CurrentUserID <= 0)
+            if (UserSession.CurrentUserID <= 0)
             {
                 MessageBox.Show("Error: No user logged in.");
                 return;
             }
 
             String todayDate = DateTime.Now.ToString("yyyy-MM-dd");
-            int uid = Session.CurrentUserID;
+            int uid = UserSession.CurrentUserID;
             String ISBN = "";
 
             try
@@ -122,13 +147,13 @@ namespace MyView
         {
             BorrowController borrowController = new BorrowController();
 
-            if (Session.CurrentUserID <= 0)
+            if (UserSession.CurrentUserID <= 0)
             {
                 MessageBox.Show("You must be logged in to borrow.");
                 return;
             }
 
-            var uid = Session.CurrentUserID;
+            var uid = UserSession.CurrentUserID;
             var isbn = "";
 
             try
@@ -137,7 +162,7 @@ namespace MyView
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Please select a book to reserve.");
+                MessageBox.Show("Please select a book to borrow.");
                 return;
             }
 

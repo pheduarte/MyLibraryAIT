@@ -8,7 +8,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Controller;
-using Model;
 
 namespace MyView
 {
@@ -63,10 +62,10 @@ namespace MyView
 
             var userLevel = loginController.GetUserLevel(username, password);
 
-            Session.CurrentUserID = userId.Value;
-            Session.CurrentUserName = username;
-            Session.CurrentUserPassword = password;
-            Session.CurrentUserLevel = userLevel;
+            UserSession.CurrentUserID = userId.Value;
+            UserSession.CurrentUserName = username;
+            UserSession.CurrentUserPassword = password;
+            UserSession.CurrentUserLevel = userLevel;
 
             this.Hide();
 

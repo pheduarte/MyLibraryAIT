@@ -1,4 +1,4 @@
-﻿using Model;
+﻿using Controller;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -22,12 +22,8 @@ namespace MyView
         private void btnLogout_Click(object sender, EventArgs e)
         {
 
-            //Session.Clear();
-            //Login loginForm = new Login();
-            //loginForm.Show();
-            //this.Close();
 
-            Session.Clear();
+            UserSession.Clear();
             this.Hide();
 
             Login loginForm = new Login();

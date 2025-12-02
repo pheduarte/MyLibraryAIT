@@ -1,5 +1,4 @@
 ﻿using Controller;
-using Model.Author;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -68,12 +67,20 @@ namespace MyView
 
 
             loginController.NewUser(userName, password, userLevel);
+
+            textUserName.Text = "";
+            textPassword.Text = "";
+
             RefreshUsers();
         }
 
         private void RefreshUsers()
         {
             dataGridUser.DataSource = loginController.GetUsers();
+
+            dataGridUser.Columns["UID"].HeaderText = "User ID";
+            dataGridUser.Columns["UserName"].HeaderText = "Username";
+            dataGridUser.Columns["UserLevel"].HeaderText = "Level";
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
